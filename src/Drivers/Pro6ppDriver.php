@@ -6,9 +6,12 @@ use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use Rapidez\Postcode\Contracts\PostcodeDriver;
 use Rapidez\Postcode\DataTransferObjects\PostcodeResult;
+use Rapidez\Postcode\Drivers\Concerns\ThrowsWhenUnavailable;
 
 class Pro6ppDriver implements PostcodeDriver
 {
+    use ThrowsWhenUnavailable;
+
     public function __construct(protected ?string $key)
     {
         if (! $this->key) {
@@ -25,6 +28,8 @@ class Pro6ppDriver implements PostcodeDriver
             ->withQueryParameters(['auth_key' => $this->key])
             ->baseUrl('https://api.pro6pp.nl/v1')
             ->get('/autocomplete', ['nl_sixpp' => $postcode]);
+
+        $this->throwWhenUnavailable($response);
 
         if ($response->failed()) {
             return new PostcodeResult(found: false);

@@ -6,9 +6,12 @@ use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use Rapidez\Postcode\Contracts\PostcodeDriver;
 use Rapidez\Postcode\DataTransferObjects\PostcodeResult;
+use Rapidez\Postcode\Drivers\Concerns\ThrowsWhenUnavailable;
 
 class PostcodeserviceDriver implements PostcodeDriver
 {
+    use ThrowsWhenUnavailable;
+
     public function __construct(protected ?string $clientId, protected ?string $secureCode)
     {
         if (! $this->clientId || ! $this->secureCode) {
@@ -26,6 +29,8 @@ class PostcodeserviceDriver implements PostcodeDriver
         ])
             ->baseUrl('https://api.postcodeservice.com')
             ->get('/nl/v5/getAddress', ['zipcode' => $postcode, 'houseno' => $houseNumber]);
+
+        $this->throwWhenUnavailable($response);
 
         $data = $response->json();
 
