@@ -80,6 +80,10 @@ The `/api/postcode` endpoint (and each driver's `lookup()` method) returns:
 `found` is `false` (with all other fields `null` or empty) for an invalid or non-existent
 postcode/house number combination.
 
+Results are cached forever, including `found: false`. A driver should therefore throw an exception
+when the service itself fails (wrong credentials, rate limit, outage), so that nothing is cached and
+the address the customer filled in is kept.
+
 ## Adding a driver
 
 A driver is a class implementing `Rapidez\Postcode\Contracts\PostcodeDriver`:

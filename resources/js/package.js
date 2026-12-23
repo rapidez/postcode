@@ -32,7 +32,16 @@ async function updateAddress(address, event) {
     // whatever was parsed out of the housenumber field itself.
     addition = address.street[2] || addition
 
-    let response = await getAddress(address.postcode, housenumber, addition)
+    let response
+
+    try {
+        response = await getAddress(address.postcode, housenumber, addition)
+    } catch (error) {
+        // Keep what the customer filled in, and allow a new attempt for the same address.
+        getAddress.delete(address.postcode, housenumber, addition)
+        console.error(error)
+        return
+    }
 
     if (!response?.found || !response?.city || !response?.street) {
         address.city = ''

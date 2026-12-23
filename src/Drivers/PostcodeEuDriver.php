@@ -6,9 +6,12 @@ use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use Rapidez\Postcode\Contracts\PostcodeDriver;
 use Rapidez\Postcode\DataTransferObjects\PostcodeResult;
+use Rapidez\Postcode\Drivers\Concerns\ThrowsWhenUnavailable;
 
 class PostcodeEuDriver implements PostcodeDriver
 {
+    use ThrowsWhenUnavailable;
+
     public function __construct(protected ?string $key, protected ?string $secret)
     {
         if (! $this->key || ! $this->secret) {
@@ -20,6 +23,8 @@ class PostcodeEuDriver implements PostcodeDriver
     {
         $response = Http::withBasicAuth($this->key, $this->secret)
             ->get("https://api.postcode.eu/nl/v1/addresses/postcode/{$postcode}/{$houseNumber}/" . ($addition ?? ''));
+
+        $this->throwWhenUnavailable($response);
 
         if ($response->failed()) {
             return new PostcodeResult(found: false);
